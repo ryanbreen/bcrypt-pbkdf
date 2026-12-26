@@ -39,7 +39,7 @@ other users can read a file that a shell makes for the key.
 To open a key file, ask for the length of the cipher's key and of its IV
 together.
 The key comes first, and the IV after it.
-A shorter key is not the start of a longer one.
+A shorter key is usually not the start of a longer one.
 .Pp
 There is no limit on the number of rounds.
 The program ends when nobody is left to read the key.
@@ -67,7 +67,8 @@ The number of rounds is zero.
 A length is out of range.
 .El
 .Pp
-With every status except 0 a line on standard error says what is wrong.
+With every status except 0 a line on standard error says what is wrong,
+and any bytes that were written are not to be used.
 It never repeats anything from the arguments or the request.
 .Sh EXAMPLES
 One round, a key of 32 bytes, the passphrase

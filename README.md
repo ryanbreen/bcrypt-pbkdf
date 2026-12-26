@@ -54,9 +54,11 @@ def derive(passphrase, salt, rounds, length):
 ```
 
 For a key file, ask for the length of the cipher's key and of its IV together: 48 bytes for `aes256-ctr`, the usual one.
-The key comes first, and the IV after it. The length matters, because a shorter key is not the start of a longer one.
+The key comes first, and the IV after it. The length matters, because a shorter key is usually
+not the start of a longer one.
 
-If anything is wrong, there is no key, one line on standard error says why, and the exit status says it too:
+Use the key only if the exit status is 0. If writing fails partway, some of its bytes may already be out. With every
+other status, one line on standard error says what is wrong:
 
 | Status | Meaning |
 | --- | --- |
