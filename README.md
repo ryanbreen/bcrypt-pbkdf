@@ -79,6 +79,9 @@ or messages. The program turns off its own core dumps, and it wipes its buffers 
 has been hashed. It can't wipe what the compiler leaves in registers and on the stack, and it doesn't lock its memory,
 so a system that is short of memory could still write some of it to swap.
 
+Use pipes on your side too. The request holds the passphrase, and if a shell sends the key to a file with `>`, other
+users can usually read that file.
+
 Three calls to the system have no safe version in Rust's standard library, and neither does a write that the compiler
 may not skip. That unsafe code is in `src/sys.rs`, and the compiler refuses it anywhere else.
 

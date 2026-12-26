@@ -18,7 +18,7 @@ use std::process::ExitCode;
 const LONGEST_INPUT: usize = 1 << 20;
 
 const HELP: &str = "\
-Usage: bcrypt-pbkdf < REQUEST > KEY
+Usage: bcrypt-pbkdf [--help | --version]
 Turn a passphrase into the key that opens an OpenSSH private key file.
 
 The request on standard input is four numbers and two strings, with nothing
@@ -34,6 +34,9 @@ before, between, or after them:
 Each number has its highest byte first. The request ends where standard input
 ends, so close it. The K bytes of the key go to standard output, and nothing
 else does. Neither may be a terminal.
+
+Use pipes for both, not files. The request holds the passphrase, and other
+users can often read a file that a shell makes for the key.
 
   --help      show this text
   --version   show the version

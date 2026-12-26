@@ -2,12 +2,15 @@
 """Checks bcrypt-pbkdf against ssh-keygen and openssl.
 
   against-ssh-keygen.py PROGRAM         make key files in many ways, and open each one
-  against-ssh-keygen.py PROGRAM FILE... open these files, each with the passphrase in FILE.pass
   against-ssh-keygen.py PROGRAM --keep FOLDER   make the few files that the tests keep
 
 To open a file is to turn its passphrase into the key with PROGRAM, decrypt the file with the
 openssl command, and look for what ssh-keygen put there: the same random number twice, the type of
 the key, and the padding 1, 2, 3, and so on.
+
+It opens only files that it has just made, with the passphrases below. It gives ssh-keygen each
+passphrase, and openssl each key, as an argument, which other users of the system may see. So never
+change it to open a key file that somebody uses.
 """
 import base64
 import itertools
@@ -96,14 +99,15 @@ def make(path, kind, bits, cipher, rounds, passphrase):
 
 
 def main():
-    program, *files = sys.argv[1:]
-    program = os.path.abspath(program)
-    if files[:1] == ["--keep"]:
+    if len(sys.argv) != 2 and (len(sys.argv) != 4 or sys.argv[2] != "--keep"):
+        sys.exit("usage: against-ssh-keygen.py PROGRAM [--keep FOLDER]")
+    program = os.path.abspath(sys.argv[1])
+    if len(sys.argv) == 4:
         kept = [("ed25519", None, "aes256-ctr", 16, 0), ("ecdsa", "256", "3des-cbc", 2, 1),
                 ("ed25519", None, "chacha20-poly1305@openssh.com", 1, 2),
                 ("ecdsa", "521", "aes256-gcm@openssh.com", 100, 3)]
         for kind, bits, cipher, rounds, which in kept:
-            path = os.path.join(files[1], f"{kind}-{cipher.split('@')[0]}-{rounds}")
+            path = os.path.join(sys.argv[3], f"{kind}-{cipher.split('@')[0]}-{rounds}")
             passphrase = PASSPHRASES[which]
             make(path, kind, bits, cipher, rounds, passphrase)
             os.remove(path + ".pub")
@@ -113,12 +117,6 @@ def main():
                 file.write(passphrase.encode())
             with open(path + ".key", "w") as file:
                 file.write(derived.hex() + "\n")
-        return
-    if files:
-        for path in files:
-            with open(path + ".pass", "rb") as file:
-                assert open_file(program, path, file.read())[1], path
-        print(f"{len(files)} files opened")
         return
 
     count = 0

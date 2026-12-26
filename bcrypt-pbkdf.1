@@ -8,10 +8,7 @@
 .Nd turn a passphrase into the key that opens an OpenSSH private key file
 .Sh SYNOPSIS
 .Nm
-.Pf < Ar request
-.Pf > Ar key
-.Nm
-.Fl -help | Fl -version
+.Op Fl -help | Fl -version
 .Sh DESCRIPTION
 .Nm
 reads one request from standard input, and writes a key to standard output,
@@ -34,6 +31,10 @@ Each number has its highest byte first.
 The request ends where standard input ends, so the caller must close it.
 The answer is the K bytes of the key.
 Neither standard input nor standard output may be a terminal.
+Use pipes for both, not files: the request holds the passphrase, and with the
+usual
+.Xr umask 2
+other users can read a file that a shell makes for the key.
 .Pp
 To open a key file, ask for the length of the cipher's key and of its IV
 together.
