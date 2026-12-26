@@ -1,0 +1,15 @@
+[package]
+name = "bcrypt-pbkdf"
+version = "0.1.0"
+edition = "2021"
+description = "Turns a passphrase into the key that opens an OpenSSH private key file"
+license = "ISC"
+publish = false
+
+[profile.release]
+lto = true
+codegen-units = 1
+
+# The tests derive real keys, which takes long without this.
+[profile.dev]
+opt-level = 2

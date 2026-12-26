@@ -1,0 +1,95 @@
+.\" Copyright (c) 2026 Ryan Breen <ryan@ryanbreen.com>
+.\" The terms are in the file LICENSE.
+.Dd December 26, 2026
+.Dt BCRYPT-PBKDF 1
+.Os
+.Sh NAME
+.Nm bcrypt-pbkdf
+.Nd turn a passphrase into the key that opens an OpenSSH private key file
+.Sh SYNOPSIS
+.Nm
+.Pf < Ar request
+.Pf > Ar key
+.Nm
+.Fl -help | Fl -version
+.Sh DESCRIPTION
+.Nm
+reads one request from standard input, and writes a key to standard output,
+and nothing else.
+It is for programs to call.
+It does not read key files, and it does not decrypt them.
+.Pp
+The request is four numbers and two strings, with nothing before, between, or
+after them:
+.Bl -column "4 bytes" "the length of the passphrase" -offset indent
+.It 4 bytes Ta the number of rounds, at least 1
+.It 4 bytes Ta K, the length of the key, from 1 to 1024
+.It 4 bytes Ta P, the length of the passphrase, from 1 to 1048576
+.It 4 bytes Ta S, the length of the salt, from 1 to 1048576
+.It P bytes Ta the passphrase
+.It S bytes Ta the salt
+.El
+.Pp
+Each number has its highest byte first.
+The request ends where standard input ends, so the caller must close it.
+The answer is the K bytes of the key.
+Neither standard input nor standard output may be a terminal.
+.Pp
+To open a key file, ask for the length of the cipher's key and of its IV
+together.
+The key comes first, and the IV after it.
+A shorter key is not the start of a longer one.
+.Pp
+There is no limit on the number of rounds.
+The program ends when nobody is left to read the key.
+.Pp
+The options are:
+.Bl -tag -width "--version"
+.It Fl -help
+Show a summary.
+.It Fl -version
+Show the version.
+.El
+.Sh EXIT STATUS
+.Bl -tag -width 1n -compact
+.It 0
+The whole key was written.
+.It 1
+Reading or writing failed, or nobody was left to read the key.
+.It 2
+Wrong arguments, or a terminal.
+.It 3
+The request is shorter or longer than its numbers say.
+.It 4
+The number of rounds is zero.
+.It 5
+A length is out of range.
+.El
+.Pp
+With every status except 0 a line on standard error says what is wrong.
+It never repeats anything from the arguments or the request.
+.Sh EXAMPLES
+One round, a key of 32 bytes, the passphrase
+.Dq secret ,
+and the salt
+.Dq salt ,
+in a shell whose
+.Ic printf
+is built in:
+.Bd -literal -offset indent
+printf '\e0\e0\e0\e1\e0\e0\e0\e40\e0\e0\e0\e6\e0\e0\e0\e4secretsalt' |
+    bcrypt-pbkdf | od -An -tx1
+.Ed
+.Sh SEE ALSO
+.Xr ssh-keygen 1
+.Sh AUTHORS
+.An Ted Unangst Aq Mt tedu@openbsd.org
+wrote the original,
+.Fn bcrypt_pbkdf ,
+for
+.Ox .
+This is a port of it, by
+.An Ryan Breen Aq Mt ryan@ryanbreen.com .
+.Sh SECURITY CONSIDERATIONS
+The program turns off its own core dumps, and wipes its buffers after use.
+It does not lock its memory, which the system may write to swap.
